@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: irsa-demo-app
+  namespace: irsa-demo
+  labels:
+    app: irsa-demo-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: irsa-demo-app
+  template:
+    metadata:
+      labels:
+        app: irsa-demo-app
+    spec:
+      serviceAccountName: irsa-demo-sa
+      containers:
+        - name: app
+          # Replace with your actual ECR image repository URI
+          image: "344626518012.dkr.ecr.ap-southeast-2.amazonaws.com/eks-irsa-demo:latest"
+          imagePullPolicy: Always
+          env:
+            - name: DYNAMODB_TABLE
+              value: "eks-irsa-demo-table"
+            - name: AWS_REGION
+              value: "ap-southeast-2"
+          resources:
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+---
+# ── OPTIONAL: ConfigMap-based Deployment (For Instant Verification) ──
+# Use this to verify the solution immediately without building/pushing a Docker image.
+# You can apply this using: kubectl apply -f k8s-app/deployment.yaml
+# (Make sure to uncomment the configuration below if you wish to run via ConfigMap)
+# 
+# apiVersion: v1
+# kind: ConfigMap
+# metadata:
+#   name: irsa-app-code
+#   namespace: irsa-demo
+# data:
+#   app.py: |
+#     # (The app.py contents will be mounted here dynamically if using this method)
+# ---
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: irsa-demo-app-cm
+#   namespace: irsa-demo
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: irsa-demo-app-cm
+#   template:
+#     metadata:
+#       labels:
+#         app: irsa-demo-app-cm
+#     spec:
+#       serviceAccountName: irsa-demo-sa
+#       containers:
+#         - name: python-runner
+#           image: python:3.11-slim
+#           command: ["/bin/sh", "-c"]
+#           args:
+#             - |
+#               pip install --no-cache-dir boto3 urllib3<2.0.0
+#               python /app/app.py
+#           env:
+#             - name: DYNAMODB_TABLE
+#               value: "eks-irsa-demo-table"
+#             - name: AWS_REGION
+#               value: "ap-southeast-2"
+#           volumeMounts:
+#             - name: code-volume
+#               mountPath: /app
+#       volumes:
+#         - name: code-volume
+#           configMap:
+#             name: irsa-app-code

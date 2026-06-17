@@ -1,0 +1,18 @@
+# Kubernetes Namespace Definitions
+# Apply with: kubectl apply -f k8s/namespaces.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+  labels:
+    environment: dev
+    managed-by: terraform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    environment: prod
+    managed-by: terraform

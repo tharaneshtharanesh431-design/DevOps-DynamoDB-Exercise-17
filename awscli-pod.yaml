@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: awscli
+spec:
+  serviceAccountName: dynamodb-sa
+  containers:
+  - name: awscli
+    image: amazon/aws-cli:latest
+    command: ["sleep"]
+    args: ["3600"]
